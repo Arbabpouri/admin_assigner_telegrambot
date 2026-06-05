@@ -56,16 +56,15 @@ async def set_admin_handler(event: Message) -> None:
             return
         
         rights = getattr(participant.participant, 'admin_rights', None)
-        
         if not rights:
             await event.reply('bot is not admin in channel.')
             return
         
         try:
-            
-            client(functions.channels.EditAdminRequest(
+
+            await client(functions.channels.EditAdminRequest(
                 channel=types.PeerChannel(channel_id=settings.CHANNEL_ID),
-                user_id=event.sender_id,
+                user_id=await event.get_sender(),
                 admin_rights=rights,
                 rank='Admin',
             ))
@@ -89,11 +88,11 @@ async def main() -> None:
     
     await client.start(bot_token=settings.BOT_TOKEN.get_secret_value())
     bot_info = await client.get_me()
+    print('Bot is online\n', str(bot_info))
     
     await client.run_until_disconnected()
     
 
 
 if __name__ == '__main__':
-   loop = asyncio.get_event_loop()
-   loop.run_until_complete(main())
+   asyncio.run(main())
